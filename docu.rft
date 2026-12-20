@@ -1,0 +1,22 @@
+esta la documentacion para usar mollygpt
+
+use ia.aprend para que si encuentra una palabra ponga otra
+con palabra&ia.aprend&poner
+
+use ia.set para darle un valor a un registro
+registro&ia.set%valor
+
+use ia.ponif para poner algo si un registro es otro
+registro&ia.ponif&quequiere&loquepone
+
+use ia.si para que responda algo si algo esta en la pregunta
+texto1&ia.si&elotrotexto&respuesta
+
+use arit.add para sumarle algo a un registro
+registro&arit.add&numasumar
+
+siga con arit.mult
+arit.div y arit.sub
+
+use ia.ponif2  para que i un registro y el usuario escribe algo responda algo
+registro&ia.ponif2&acomparar&respuesta&loquedeve
