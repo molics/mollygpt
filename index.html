@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>MollyGPT</title>
+  <style>
+    .onc { text-align: center; }
+	.sul { color: #105857; }
+	.sulb { color: #88a7a8; }
+  </style>
+  <link rel="icon" href="mollygpt.jpg" type="image/jpeg">
+</head>
+<body>
+  <div class="onc">
+	<nav style="background-color: #105857;">
+		<a href="docu.rft">documentacion</a>
+		<label for="archivo">Cargar modelo (.txt): </label> <input type="file" id="archivo" accept=".txt" onchange="cargarArchivo(this)">
+	</nav>
+    <img src="mollygpt.jpg" alt="Logo" width="240" heigth="240">
+    <h1 class="sul">MollyGPT</h1>
+    <label for="msg">pregunta: </label>
+    <input type="text" id="msg">
+    <button type="button" onclick="resp()">enviar</button>
+    <h1 id="ack"></h1>
+  </div>
+
+  <script>
+var aprend1 = [];
+var aprend2 = [];
+var token = [];
+var reg = [];
+var final = "";
+var cal = true;
+var calt = 0;
+var calarg = [];
+
+function resp() {
+  final = "";
+  var camp = document.getElementById("msg");
+  var user = camp.value.trim();
+  var hoga = document.getElementById("ack");
+  token = user.split(" ");
+
+  if (user === "") {
+    hoga.innerHTML = "Escribe algo primero.";
+    return;
+  }
+
+  if (!cal || user.indexOf("&") !== -1) {
+    ejec(user);
+    if (final !== "") {
+      hoga.innerHTML = final;
+    }
+    camp.value = "";
+    return;
+  }
+
+  use(hoga);
+  camp.value = "";
+}
+
+function use(hoga) {
+  for (var i = 0; i < aprend1.length; i++) {
+    for (var i2 = 0; i2 < token.length; i2++) {
+      if (token[i2].toLowerCase() === aprend1[i]) {
+        final = final + aprend2[i] + " ";
+      }
+    }
+  }
+
+  if (final !== "") {
+    hoga.innerHTML = final;
+  } else {
+    hoga.innerHTML = "No lo sé aún.";
+  }
+}
+
+function ejec(user) {
+  var cmd = user.split("&");
+
+  if (cal) {
+    if (cmd[1] === "ia.aprend") {
+      aprend1.push(cmd[0].toLowerCase());
+      aprend2.push(cmd[2]);
+      final = "Aprendido: " + aprend1.length + " palabras.";
+    }
+    if (cmd[1] === "ia.set") {
+      reg[cmd[0]] = cmd[2];
+    }
+    if (cmd[1] === "ia.ponif") {
+      if (reg[cmd[0]] == cmd[2]) {
+        final = final + cmd[3];
+      }
+    }
+    // NUEVO: Si encuentra cmd[0] dentro del texto de cmd[2], hace la acción de cmd[3]
+    if (cmd[1] === "ia.si") {
+      if (cmd[2].toLowerCase().indexOf(cmd[0].toLowerCase()) !== -1) {
+        final = final + cmd[3];
+      }
+    }
+    if (cmd[1] === "arit.add") {
+      reg[cmd[0]] = Number(reg[cmd[0]]) + Number(cmd[2]);
+    }
+    if (cmd[1] === "arit.sub") {
+      reg[cmd[0]] = Number(reg[cmd[0]]) - Number(cmd[2]);
+    }
+    if (cmd[1] === "arit.mult") {
+      reg[cmd[0]] = Number(reg[cmd[0]]) * Number(cmd[2]);
+    }
+    if (cmd[1] === "arit.div") {
+      reg[cmd[0]] = Number(reg[cmd[0]]) / Number(cmd[2]);
+    }
+    if (cmd[1] === "ia.ponif2") {
+      if (reg[cmd[0]] == cmd[2]) {
+        calt = 1;
+        calarg.push(cmd[3]);
+        calarg.push(cmd[4]);
+        cal = false;
+        final = final + cmd[3];
+      }
+    }
+
+  } else {
+    // Idéntico a tu idea original:
+    if (calt == 1) {
+      if (calarg[calarg.length - 1] === user) {
+        final = final + calarg[calarg.length - 2];
+      }
+      cal = true;
+      calt = 0;
+    }
+  }
+}
+
+function cargarArchivo(input) {
+  var file = input.files[0];
+  if (!file) return;
+
+  var lector = new FileReader();
+  lector.onload = function(e) {
+    var lineas = e.target.result.split(/\r?\n/);
+    var camp = document.getElementById("msg");
+
+    for (var i = 0; i < lineas.length; i++) {
+      var linea = lineas[i].trim();
+      if (linea === "") continue;
+
+      camp.value = linea;
+      resp();
+    }
+
+    camp.value = "";
+    input.value = "";
+    document.getElementById("ack").innerHTML = "Archivo cargado.";
+  };
+
+  lector.readAsText(file);
+}
+
+  </script>
+</body>
+</html>
